@@ -1,0 +1,123 @@
+consultas/crud/insertar.js
+db.usuarios.insertOne({
+  user_id: 200,
+  nombre: "Carlos Pérez",
+  edad: 28,
+  email: "carlos.perez@correo.com",
+  ciudad: "Bogotá",
+  estado: "activo",
+  roles: ["usuario"],
+  fecha_registro: new Date(),
+  perfil: {
+    preferencias: { idioma: "es", tema: "claro" },
+    verificado: false
+  }
+});
+CONSULTAS / CRUD / ACTUALIZAR.JS
+db.usuarios.updateOne(
+  { user_id: 10 },
+  { $set: { estado: "suspendido" } }
+);
+
+db.usuarios.updateOne(
+  { user_id: 15 },
+  { 
+    $set: { 
+      ciudad: "Barranquilla",
+      estado: "activo",
+      "perfil.verificado": true
+    }
+  }
+);
+
+db.usuarios.updateOne(
+  { user_id: 20 },
+  { $addToSet: { roles: "soporte" } }
+);
+CONSULTAS / CRUD / ELIMINAR.JS
+db.usuarios.deleteOne({ user_id: 5 });
+
+db.usuarios.deleteMany({ estado: "suspendido" });
+CONSULTAS / FILTROS_OPERADORES / COMPARACION.js
+db.usuarios.find({ edad: { $gt: 30 } });
+
+db.usuarios.find({ edad: { $lt: 25 } });
+
+db.usuarios.find({ edad: { $gte: 18, $lte: 25 } });
+CONSULTAS / FILTROS / OPERADORES_LOGICOS.JS
+db.usuarios.find({
+  $and: [
+    { edad: { $gt: 40 } },
+    { estado: "activo" }
+  ]
+});
+
+db.usuarios.find({
+  $or: [
+    { ciudad: "Bogotá" },
+    { ciudad: "Medellín" }
+  ]
+});
+consultas/filtros_operadores/logicos.js
+db.usuarios.find({
+  $and: [
+    { edad: { $gt: 40 } },
+    { estado: "activo" }
+  ]
+});
+
+db.usuarios.find({
+  $or: [
+    { ciudad: "Bogotá" },
+    { ciudad: "Medellín" }
+  ]
+});
+consultas/filtros_operadores/arrays.js
+db.usuarios.find({ roles: "admin" });
+
+db.usuarios.find({
+  ciudad: { $in: ["Cali", "Medellín"] }
+});
+
+db.usuarios.find({
+  ciudad: { $nin: ["Bogotá", "Pasto"] }
+});
+consultas/filtros_operadores/regex.js
+db.usuarios.find({
+  nombre: { $regex: "^Usuario 1" }
+});
+
+db.usuarios.find({
+  nombre: { $regex: "carlos", $options: "i" }
+});
+consultas/filtros_operadores/subdocumentos.js
+db.usuarios.find({ "perfil.preferencias.idioma": "es" });
+
+db.usuarios.find({ "perfil.verificado": true });
+consultas/agregaciones/conteo.js
+db.usuarios.aggregate([
+  { $group: { _id: "$ciudad", total_usuarios: { $sum: 1 } } }
+]);
+consultas/agregaciones/promedios.js
+db.usuarios.aggregate([
+  { $group: { _id: "$estado", promedio_edad: { $avg: "$edad" } } }
+]);
+consultas/agregaciones/max_min.js
+db.usuarios.aggregate([
+  { 
+    $group: { 
+      _id: null,
+      edad_minima: { $min: "$edad" },
+      edad_maxima: { $max: "$edad" }
+    }
+  }
+]);
+consultas/agregaciones/verificados.js
+db.usuarios.aggregate([
+  { $group: { _id: "$perfil.verificado", total: { $sum: 1 } } }
+]);
+consultas/agregaciones/ciudades_ordenadas.js
+db.usuarios.aggregate([
+  { $group: { _id: "$ciudad", total: { $sum: 1 } }},
+  { $sort: { total: -1 }}
+]);
